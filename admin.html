@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itinerary Submissions</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-page {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem 3rem;
+        }
+        .admin-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .admin-header h1 { font-size: 1.5rem; }
+        .submission-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .submission-meta {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+        .submission-row { margin: 0.35rem 0; }
+        .submission-row strong { display: inline-block; min-width: 110px; }
+        .empty-state, .error-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            opacity: 0.8;
+        }
+        body.light-theme .submission-card {
+            background: rgba(255, 255, 255, 0.75);
+            border-color: rgba(0, 0, 0, 0.08);
+        }
+        body.light-theme .submission-meta { color: rgba(0, 0, 0, 0.5); }
+    </style>
+</head>
+<body class="dark-theme">
+    <div class="aurora-bg"></div>
+    <main class="admin-page">
+        <div class="admin-header">
+            <h1>❤️ Itinerary Submissions</h1>
+            <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+        <div id="submissionsList"></div>
+    </main>
+    <script>
+        const listEl = document.getElementById('submissionsList');
+
+        function formatDate(iso) {
+            return new Date(iso).toLocaleString();
+        }
+
+        function renderSubmission(item) {
+            return `
+                <article class="submission-card">
+                    <div class="submission-meta">Submitted ${formatDate(item.submittedAt)} · NO button clicks: ${item.noAttempts ?? 0}</div>
+                    <div class="submission-row"><strong>Date:</strong> ${item.date || '-'}</div>
+                    <div class="submission-row"><strong>Time:</strong> ${item.time || '-'}</div>
+                    <div class="submission-row"><strong>Food:</strong> ${(item.food || []).join(', ') || '-'}</div>
+                    <div class="submission-row"><strong>Dessert:</strong> ${item.dessert || '-'}</div>
+                    <div class="submission-row"><strong>Drink:</strong> ${item.drink || '-'}</div>
+                    <div class="submission-row"><strong>Activity:</strong> ${(item.activity || []).join(', ') || '-'}</div>
+                    <div class="submission-row"><strong>Music:</strong> ${item.music || '-'}</div>
+                    <div class="submission-row"><strong>Message:</strong> ${item.message?.trim() || 'No message'}</div>
+                </article>
+            `;
+        }
+
+        async function loadSubmissions() {
+            listEl.innerHTML = '<p class="empty-state">Loading...</p>';
+            try {
+                const res = await fetch('/api/submissions');
+                if (!res.ok) throw new Error('Request failed');
+                const data = await res.json();
+                if (!data.length) {
+                    listEl.innerHTML = '<p class="empty-state">No submissions yet.</p>';
+                    return;
+                }
+                listEl.innerHTML = data.map(renderSubmission).join('');
+            } catch {
+                listEl.innerHTML = '<p class="error-state">Could not load submissions. Is the server running?</p>';
+            }
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', loadSubmissions);
+        loadSubmissions();
+    </script>
+</body>
+</html>

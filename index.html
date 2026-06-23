@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Proposal ❤️</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="progress-bar-container" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="aurora-bg"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="global-controls">
+        <button id="themeToggle" class="control-btn" aria-label="Toggle Theme" title="Toggle Theme">🌓</button>
+        <button id="muteToggle" class="control-btn" aria-label="Mute Sounds" title="Mute Sounds">🔊</button>
+    </div>
+
+    <main class="app-container" id="appContainer">
+        
+        <section class="step-card active" id="step1" data-step="1">
+            <div class="glass-card main-proposal">
+                <div class="heart-icon-wrapper animate-pulse">❤️</div>
+                <h1 class="typing-text">Will You Go On a Date With Me?</h1>
+                <p class="subtitle">I've planned something special just for us.</p>
+                
+                <div class="proposal-actions">
+                    <button id="yesBtn" class="btn btn-yes">YES ❤️</button>
+                    <button id="noBtn" class="btn btn-no">NO 🙈</button>
+                </div>
+                <p id="noMessage" class="no-message-hint" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <section class="step-card" id="step2" data-step="2">
+            <div class="glass-card">
+                <h2>When should we go?</h2>
+                <p class="step-desc">Pick a day for our perfect escape</p>
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button id="prevMonth" class="cal-nav">&lt;</button>
+                        <h3 id="currentMonthYear">Month Year</h3>
+                        <button id="nextMonth" class="cal-nav">&gt;</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+                    </div>
+                    <div class="calendar-days" id="calendarDays"></div>
+                </div>
+                <button id="toStep3" class="btn btn-next" disabled>Continue ✨</button>
+            </div>
+        </section>
+
+        <section class="step-card" id="step3" data-step="3">
+            <div class="glass-card">
+                <h2>What time?</h2>
+                <div class="card-grid length-4">
+                    <div class="selection-card" data-type="time" data-value="Morning">
+                        <div class="card-icon">🌅</div>
+                        <div class="card-label">Morning</div>
+                    </div>
+                    <div class="selection-card" data-type="time" data-value="Afternoon">
+                        <div class="card-icon">☀️</div>
+                        <div class="card-label">Afternoon</div>
+                    </div>
+                    <div class="selection-card" data-type="time" data-value="Evening">
+                        <div class="card-icon">🌇</div>
+                        <div class="card-label">Evening</div>
+                    </div>
+                    <div class="selection-card" data-type="time" data-value="Night">
+                        <div class="card-icon">🌙</div>
+                        <div class="card-label">Night</div>
+                    </div>
+                </div>
+                <button id="toStep4" class="btn btn-next" disabled>Continue ✨</button>
+            </div>
+        </section>
+
+        <section class="step-card" id="step4" data-step="4">
+            <div class="glass-card">
+                <h2>What should we eat?</h2>
+                <p class="step-desc">Select as many as your heart desires</p>
+                <div class="card-grid length-multi">
+                    <div class="selection-card multi" data-type="food" data-value="🍕 Pizza"><span>🍕</span> Pizza</div>
+                    <div class="selection-card multi" data-type="food" data-value="🍔 Burger"><span>🍔</span> Burger</div>
+                    <div class="selection-card multi" data-type="food" data-value="🍣 Sushi"><span>🍣</span> Sushi</div>
+                    <div class="selection-card multi" data-type="food" data-value="🍝 Pasta"><span>🍝</span> Pasta</div>
+                    <div class="selection-card multi" data-type="food" data-value="🥩 Steak"><span>🥩</span> Steak</div>
+                    <div class="selection-card multi" data-type="food" data-value="🌮 Tacos"><span>🌮</span> Tacos</div>
+                    <div class="selection-card multi" data-type="food" data-value="🍜 Ramen"><span>🍜</span> Ramen</div>
+                    <div class="selection-card multi" data-type="food" data-value="🥗 Healthy Bowl"><span>🥗</span> Healthy</div>
+                    <div class="selection-card multi" data-type="food" data-value="🍛 Indian"><span>🍛</span> Indian</div>
+                    <div class="selection-card multi" data-type="food" data-value="🍦 Ice Cream"><span>🍦</span> Gelato</div>
+                </div>
+                <button id="toStep5" class="btn btn-next" disabled>Continue ✨</button>
+            </div>
+        </section>
+
+        <section class="step-card" id="step5" data-step="5">
+            <div class="glass-card">
+                <h2>Choose Dessert</h2>
+                <div class="card-grid length-5">
+                    <div class="selection-card" data-type="dessert" data-value="🍰 Cake"><span>🍰</span> Cake</div>
+                    <div class="selection-card" data-type="dessert" data-value="🍩 Donut"><span>🍩</span> Donut</div>
+                    <div class="selection-card" data-type="dessert" data-value="🍫 Chocolate"><span>🍫</span> Chocolate</div>
+                    <div class="selection-card" data-type="dessert" data-value="🍨 Ice Cream"><span>🍨</span> Sundae</div>
+                    <div class="selection-card" data-type="dessert" data-value="🧁 Cupcake"><span>🧁</span> Cupcake</div>
+                </div>
+                <button id="toStep6" class="btn btn-next" disabled>Continue ✨</button>
+            </div>
+        </section>
+
+        <section class="step-card" id="step6" data-step="6">
+            <div class="glass-card">
+                <h2>Choose Drinks</h2>
+                <div class="card-grid length-5">
+                    <div class="selection-card" data-type="drink" data-value="☕ Coffee"><span>☕</span> Coffee</div>
+                    <div class="selection-card" data-type="drink" data-value="🧋 Bubble Tea"><span>🧋</span> Boba</div>
+                    <div class="selection-card" data-type="drink" data-value="🥤 Soft Drink"><span>🥤</span> Soda</div>
+                    <div class="selection-card" data-type="drink" data-value="🍹 Mocktail"><span>🍹</span> Mocktail</div>
+                    <div class="selection-card" data-type="drink" data-value="🧃 Juice"><span>🧃</span> Juice</div>
+                </div>
+                <button id="toStep7" class="btn btn-next" disabled>Continue ✨</button>
+            </div>
+        </section>
+
+        <section class="step-card" id="step7" data-step="7">
+            <div class="glass-card">
+                <h2>Choose Activity</h2>
+                <div class="card-grid length-multi">
+                    <div class="selection-card multi" data-type="activity" data-value="🎬 Movie">🎬 Movie</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🎳 Bowling">🎳 Bowling</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🎡 Amusement Park">🎡 Park</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🌅 Sunset Walk">🌅 Sunset Walk</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🎮 Arcade">🎮 Arcade</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🎤 Karaoke">🎤 Karaoke</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🚗 Long Drive">🚗 Long Drive</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🛍 Shopping">🛍 Shopping</div>
+                    <div class="selection-card multi" data-type="activity" data-value="☕ Café">☕ Café</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🎨 Art Gallery">🎨 Art</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🌌 Stargazing">🌌 Stargazing</div>
+                    <div class="selection-card multi" data-type="activity" data-value="🏞 Picnic">🏞 Picnic</div>
+                </div>
+                <button id="toStep8" class="btn btn-next" disabled>Continue ✨</button>
+            </div>
+        </section>
+
+        <section class="step-card" id="step8" data-step="8">
+            <div class="glass-card">
+                <h2>Choose Music Vibe</h2>
+                <div class="card-grid length-multi">
+                    <div class="selection-card" data-type="music" data-value="Love Songs">💝 Love Songs</div>
+                    <div class="selection-card" data-type="music" data-value="Bollywood">🎵 Bollywood</div>
+                    <div class="selection-card" data-type="music" data-value="Lo-fi">🌆 Lo-fi</div>
+                    <div class="selection-card" data-type="music" data-value="Pop">✨ Pop</div>
+                    <div class="selection-card" data-type="music" data-value="Indie">🎸 Indie</div>
+                    <div class="selection-card" data-type="music" data-value="Jazz">🎷 Jazz</div>
+                    <div class="selection-card" data-type="music" data-value="Classical">🎻 Classical</div>
+                    <div class="selection-card" data-type="music" data-value="Rock">⚡ Rock</div>
+                </div>
+                <button id="toStep9" class="btn btn-next" disabled>Continue ✨</button>
+            </div>
+        </section>
+
+        <section class="step-card" id="step9" data-step="9">
+            <div class="glass-card">
+                <h2>Write me a little message ❤️</h2>
+                <div class="textarea-wrapper">
+                    <textarea id="loveMessage" maxlength="300" placeholder="Type something sweet here..."></textarea>
+                    <div class="char-counter"><span id="charCount">0</span>/300</div>
+                </div>
+                <button id="toStep10" class="btn btn-next">Generate Our Itinerary ✨</button>
+            </div>
+        </section>
+
+        <section class="step-card" id="step10" data-step="10">
+            <div class="glass-card overview-card" id="printablePlan">
+                <div class="overview-header">
+                    <h2>❤️ Our Perfect Date ❤️</h2>
+                    <div class="heart-pulse-small">❤️</div>
+                </div>
+                <div class="itinerary-list">
+                    <div class="itinerary-item"><strong>📅 Date:</strong> <span id="summaryDate">-</span></div>
+                    <div class="itinerary-item"><strong>⏰ Time:</strong> <span id="summaryTime">-</span></div>
+                    <div class="itinerary-item"><strong>🍕 Food:</strong> <span id="summaryFood">-</span></div>
+                    <div class="itinerary-item"><strong>🍰 Dessert:</strong> <span id="summaryDessert">-</span></div>
+                    <div class="itinerary-item"><strong>🍹 Drink:</strong> <span id="summaryDrink">-</span></div>
+                    <div class="itinerary-item"><strong>🎬 Activity:</strong> <span id="summaryActivity">-</span></div>
+                    <div class="itinerary-item"><strong>🎵 Music:</strong> <span id="summaryMusic">-</span></div>
+                    <div class="itinerary-item note-block">
+                        <strong>✉️ Message:</strong>
+                        <p id="summaryMessage" class="summary-msg-text">-</p>
+                    </div>
+                </div>
+                <h3 class="final-surprise-text">I can't wait to see you ❤️</h3>
+            </div>
+            <div class="action-row">
+                <button id="downloadPlan" class="btn btn-secondary">Screenshot / Save Plan 📸</button>
+                <button id="restartBtn" class="btn btn-secondary">Plan Another Date 🔄</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

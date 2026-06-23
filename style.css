@@ -1,0 +1,386 @@
+/* --- CSS VARIABLES & THEMES --- */
+:root {
+    --bg-gradient-1: #0f051d;
+    --bg-gradient-2: #290b3a;
+    --bg-gradient-3: #05020a;
+    --aurora-1: rgba(255, 43, 128, 0.25);
+    --aurora-2: rgba(123, 44, 230, 0.25);
+    --glass-bg: rgba(255, 255, 255, 0.04);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --text-primary: #ffffff;
+    --text-muted: #b5a9cc;
+    --accent: #ff2b80;
+    --accent-glow: rgba(255, 43, 128, 0.6);
+    --card-selected-bg: rgba(255, 43, 128, 0.15);
+    --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.light-theme {
+    --bg-gradient-1: #fbefff;
+    --bg-gradient-2: #f0d6ff;
+    --bg-gradient-3: #ffffff;
+    --aurora-1: rgba(255, 43, 128, 0.12);
+    --aurora-2: rgba(123, 44, 230, 0.12);
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(0, 0, 0, 0.06);
+    --text-primary: #211231;
+    --text-muted: #6b5c7c;
+    --accent: #d61b60;
+    --accent-glow: rgba(214, 27, 96, 0.3);
+    --card-selected-bg: rgba(214, 27, 96, 0.08);
+}
+
+/* --- SYSTEM CONFIG & RESETS --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: var(--font-family);
+    background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3));
+    background-size: 300% 300%;
+    animation: gradientShift 20s ease infinite;
+    color: var(--text-primary);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+}
+
+html {
+    height: -webkit-fill-available;
+}
+
+/* --- ATMOSPHERIC FX --- */
+.aurora-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: 
+        radial-gradient(circle at 20% 30%, var(--aurora-1) 0%, transparent 45%),
+        radial-gradient(circle at 80% 70%, var(--aurora-2) 0%, transparent 45%);
+    filter: blur(60px);
+    mix-blend-mode: screen;
+}
+
+#particleCanvas {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.cursor-glow {
+    position: fixed;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(255, 43, 128, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: -1;
+    transition: width 0.3s, height 0.3s;
+}
+
+/* --- UI COMPONENTS --- */
+.progress-bar-container {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 5px;
+    background: rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+.progress-bar {
+    width: 0%; height: 100%;
+    background: linear-gradient(90deg, var(--accent), #7b2ce6);
+    transition: width 0.4s ease;
+    box-shadow: 0 0 10px var(--accent);
+}
+
+.global-controls {
+    position: fixed;
+    top: 20px; right: 20px;
+    display: flex; gap: 12px;
+    z-index: 1000;
+}
+.control-btn {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    transition: var(--transition-smooth);
+}
+.control-btn:hover {
+    transform: scale(1.1);
+    border-color: var(--accent);
+}
+
+/* --- ONE BY ONE STEP ARCHITECTURE --- */
+.app-container {
+    width: 100%;
+    max-width: 680px;
+    padding: 24px;
+    position: relative;
+    min-height: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.step-card {
+    display: none; /* Hide non-active steps from viewport stream entirely */
+    width: 100%;
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+}
+
+/* Used for swapping card sections isolated one-by-one */
+.step-card.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.glass-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 28px;
+    padding: 40px 32px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.glass-card::before {
+    content: '';
+    position: absolute; top: 0; left: -50%; width: 200%; height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.03), transparent);
+    transform: skewX(-30deg);
+    pointer-events: none;
+}
+
+/* --- TYPOGRAPHY & ANIMATIONS --- */
+h1, h2, h3 {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+}
+h1 { font-size: 2.5rem; line-height: 1.2; }
+h2 { font-size: 2rem; }
+.subtitle { color: var(--text-muted); font-size: 1.15rem; margin-bottom: 32px; }
+.step-desc { color: var(--text-muted); font-size: 0.95rem; margin-top: -6px; margin-bottom: 24px; }
+
+.heart-icon-wrapper { font-size: 4rem; margin-bottom: 16px; display: inline-block; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.animate-pulse { animation: pulse 2s infinite ease-in-out; }
+
+/* --- BUTTON ARCHITECTURE --- */
+.btn {
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.btn:focus-visible {
+    box-shadow: 0 0 0 3px var(--accent);
+}
+.btn-yes {
+    background: linear-gradient(135deg, var(--accent), #e01a6a);
+    color: white;
+    box-shadow: 0 8px 20px var(--accent-glow);
+}
+.btn-yes:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px var(--accent-glow);
+}
+.btn-no {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    border: 1px solid var(--glass-border);
+    position: absolute;
+}
+.btn-next {
+    background: var(--text-primary);
+    color: var(--bg-gradient-3);
+    width: 100%;
+    margin-top: 28px;
+}
+.btn-next:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none !important;
+}
+.btn-secondary {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+}
+.btn-secondary:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.proposal-actions {
+    position: relative;
+    height: 120px;
+    margin-top: 20px;
+}
+#yesBtn { position: absolute; left: 25%; transform: translateX(-50%); }
+#noBtn { position: absolute; right: 25%; transform: translateX(50%); z-index: 10; }
+.no-message-hint {
+    height: 20px; color: var(--accent); font-weight: 600; font-size: 0.95rem; margin-top: 12px;
+}
+
+/* --- GRID SELECTION SECTIONS --- */
+.card-grid {
+    display: grid;
+    gap: 16px;
+    margin: 20px 0;
+}
+.length-4 { grid-template-columns: repeat(2, 1fr); }
+.length-5 { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.length-multi { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+
+.selection-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 20px 12px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+.selection-card span, .card-icon {
+    font-size: 1.8rem;
+    transition: transform 0.3s ease;
+}
+.selection-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-4px);
+    border-color: rgba(255, 43, 128, 0.4);
+}
+.selection-card.selected {
+    background: var(--card-selected-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 15px rgba(255, 43, 128, 0.2);
+    transform: scale(1.04);
+}
+.selection-card.selected span, .selection-card.selected .card-icon {
+    transform: scale(1.2) rotate(5deg);
+}
+
+/* --- NATIVE GLASS CALENDAR --- */
+.calendar-container {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid var(--glass-border);
+}
+.calendar-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+}
+.cal-nav {
+    background: transparent; border: none; color: var(--text-primary); font-size: 1.2rem; cursor: pointer; width: 32px; height: 32px;
+}
+.calendar-weekdays {
+    display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 600; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;
+}
+.calendar-days {
+    display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 6px;
+}
+.calendar-days div {
+    padding: 10px 0; font-weight: 600; border-radius: 10px; cursor: pointer; transition: all 0.2s; font-size: 0.9rem;
+}
+.calendar-days .empty { cursor: default; }
+.calendar-days .disabled { opacity: 0.2; cursor: not-allowed; }
+.calendar-days .day-num:not(.disabled):hover { background: rgba(255,255,255,0.1); }
+.calendar-days .selected { background: var(--accent) !important; color: white; box-shadow: 0 0 10px var(--accent-glow); }
+
+/* --- TEXTAREA WRAPPER --- */
+.textarea-wrapper {
+    position: relative; margin: 20px 0;
+}
+textarea {
+    width: 100%; height: 120px; background: rgba(0,0,0,0.15); border: 1px solid var(--glass-border); border-radius: 14px; padding: 16px; color: var(--text-primary); font-family: var(--font-family); font-size: 1rem; resize: none; outline: none; transition: var(--transition-smooth);
+}
+textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 15px rgba(255, 43, 128, 0.15);
+}
+.char-counter {
+    position: absolute; bottom: 12px; right: 12px; font-size: 0.8rem; color: var(--text-muted);
+}
+
+/* --- SUMMARY ITINERARY & SURPRISE --- */
+.overview-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+    border-color: rgba(255, 43, 128, 0.3);
+    text-align: left;
+}
+.overview-header {
+    display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 16px; margin-bottom: 20px;
+}
+.heart-pulse-small { font-size: 1.5rem; animation: pulse 1s infinite; }
+.itinerary-list { display: flex; flex-direction: column; gap: 14px; }
+.itinerary-item { font-size: 1.05rem; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 8px; }
+.itinerary-item span { font-weight: 600; color: var(--accent); text-align: right; }
+.note-block { flex-direction: column; gap: 6px; border: none; }
+.summary-msg-text { font-style: italic; color: var(--text-muted); background: rgba(0,0,0,0.1); padding: 12px; border-radius: 10px; font-size: 0.95rem; line-height: 1.4; word-break: break-word; }
+
+.final-surprise-text {
+    text-align: center; font-size: 1.6rem; margin-top: 28px; color: #fff; text-shadow: 0 0 10px var(--accent); animation: pulse 1.5s infinite;
+}
+.action-row {
+    display: flex; gap: 14px; margin-top: 20px; justify-content: center; width: 100%;
+}
+
+/* --- SYSTEM UTILITIES --- */
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; }
+}
+.screen-flash {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: white; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+}
+
+@media (max-width: 480px) {
+    h1 { font-size: 1.85rem; }
+    h2 { font-size: 1.5rem; }
+    .glass-card { padding: 28px 20px; border-radius: 20px; }
+    #yesBtn { left: 20%; } #noBtn { right: 20%; }
+    .length-multi { grid-template-columns: repeat(2, 1fr); }
+    .action-row { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation-delay: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+}
